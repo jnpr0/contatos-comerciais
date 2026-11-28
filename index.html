@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contatos Comerciais</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f4f8;
+  color: #263238;
+}
+header {
+  background: #123b32;
+  color: white;
+  padding: 30px 20px;
+  text-align: center;
+}
+header h1 { margin: 0 0 10px; font-size: 27px; }
+header p { margin: 0; color: #d5e8df; }
+.container {
+  max-width: 850px;
+  margin: 25px auto;
+  padding: 0 15px;
+}
+.search {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+.category { margin-bottom: 25px; }
+.category h2 {
+  font-size: 19px;
+  color: #123b32;
+  border-bottom: 2px solid #d5e2dc;
+  padding-bottom: 9px;
+}
+.contact {
+  background: white;
+  padding: 17px;
+  margin: 12px 0;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 2px 7px #0000000d;
+}
+.contact h3 { margin: 0 0 6px; font-size: 16px; }
+.contact p { margin: 0; color: #687570; font-size: 14px; }
+.whatsapp {
+  background: #168b51;
+  color: white;
+  padding: 11px 14px;
+  text-decoration: none;
+  border-radius: 7px;
+  font-weight: bold;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.whatsapp:hover { background: #106c3e; }
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #77827d;
+  font-size: 12px;
+}
+.empty {
+  text-align: center;
+  padding: 25px;
+  color: #687570;
+}
+@media (max-width: 480px) {
+  .contact {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Contatos Comerciais</h1>
+  <p>Catálogo digital de fornecedores e parceiros</p>
+</header>
+
+<div class="container">
+  <input
+    type="text"
+    id="search"
+    class="search"
+    placeholder="Pesquisar empresa ou fornecedor..."
+  >
+  <div id="contacts"></div>
+</div>
+
+<footer>Catálogo de contatos comerciais</footer>
+
+<script>
+// CADASTRE SEUS CONTATOS AQUI
+// Use 55 + DDD + telefone, somente números.
+const contatos = [
+  {
+    categoria: "Combustíveis",
+    empresa: "Fornecedor de exemplo",
+    responsavel: "Representante comercial",
+    telefone: ""
+  },
+  {
+    categoria: "Lubrificantes",
+    empresa: "Fornecedor de exemplo",
+    responsavel: "Representante comercial",
+    telefone: ""
+  },
+  {
+    categoria: "Manutenção e equipamentos",
+    empresa: "Fornecedor de exemplo",
+    responsavel: "Responsável técnico",
+    telefone: ""
+  },
+  {
+    categoria: "Serviços",
+    empresa: "Fornecedor de exemplo",
+    responsavel: "Contato comercial",
+    telefone: ""
+  }
+];
+
+const area = document.getElementById("contacts");
+const pesquisa = document.getElementById("search");
+
+function mostrarContatos(filtro = "") {
+  area.innerHTML = "";
+
+  const filtrados = contatos.filter(c =>
+    (c.empresa + c.responsavel + c.categoria)
+      .toLowerCase()
+      .includes(filtro.toLowerCase())
+  );
+
+  if (filtrados.length === 0) {
+    area.innerHTML =
+      '<div class="empty">Nenhum contato encontrado.</div>';
+    return;
+  }
+
+  const categorias = [...new Set(
+    filtrados.map(c => c.categoria)
+  )];
+
+  categorias.forEach(categoria => {
+    const grupo = document.createElement("section");
+    grupo.className = "category";
+
+    const titulo = document.createElement("h2");
+    titulo.textContent = categoria;
+    grupo.appendChild(titulo);
+
+    filtrados
+      .filter(c => c.categoria === categoria)
+      .forEach(c => {
+        const card = document.createElement("div");
+        card.className = "contact";
+
+        const info = document.createElement("div");
+        const nome = document.createElement("h3");
+        nome.textContent = c.empresa;
+
+        const responsavel = document.createElement("p");
+        responsavel.textContent = c.responsavel;
+
+        info.appendChild(nome);
+        info.appendChild(responsavel);
+        card.appendChild(info);
+
+        if (c.telefone) {
+          const link = document.createElement("a");
+          link.className = "whatsapp";
+          link.href =
+            "https://wa.me/" + c.telefone.replace(/\D/g, "");
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "WhatsApp";
+          card.appendChild(link);
+        } else {
+          const aviso = document.createElement("span");
+          aviso.textContent = "Telefone não cadastrado";
+          aviso.style.fontSize = "12px";
+          aviso.style.color = "#888";
+          card.appendChild(aviso);
+        }
+
+        grupo.appendChild(card);
+      });
+
+    area.appendChild(grupo);
+  });
+}
+
+pesquisa.addEventListener("input", () => {
+  mostrarContatos(pesquisa.value);
+});
+
+mostrarContatos();
+</script>
+</body>
+</html>
